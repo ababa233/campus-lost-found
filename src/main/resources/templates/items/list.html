@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('失物招领')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: sprite}"></div>
+<aside class="sidebar" th:replace="~{fragments/layout :: sidebar(${active})}"></aside>
+
+<main class="main">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="topbar">
+        <div class="topbar-title">
+            <h1>失物招领</h1>
+            <p>浏览、检索并管理校园内的寻物启事与失物招领信息</p>
+        </div>
+        <div class="topbar-actions">
+            <a class="btn btn-ghost" th:href="@{/categories}">
+                <svg class="icon"><use href="#i-tag"/></svg>
+                分类管理
+            </a>
+            <a class="btn btn-primary" th:href="@{/items/new}">
+                <svg class="icon"><use href="#i-plus"/></svg>
+                发布信息
+            </a>
+        </div>
+    </div>
+
+    <!-- 组合条件查询 -->
+    <form class="filters" th:action="@{/items}" method="get">
+        <div class="field">
+            <label for="keyword">关键词</label>
+            <div class="search-wrap">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input type="search" id="keyword" name="keyword" th:value="${query.keyword}"
+                       placeholder="搜索物品名称、地点、联系人…" autocomplete="off">
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="type">信息类型</label>
+            <select id="type" name="type">
+                <option value="">全部类型</option>
+                <option th:each="t : ${types}" th:value="${t}" th:text="${t.label}"
+                        th:selected="${query.type == t}">类型</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="status">处理状态</label>
+            <select id="status" name="status">
+                <option value="">全部状态</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}"
+                        th:selected="${query.status == s}">状态</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="categoryId">物品分类</label>
+            <select id="categoryId" name="categoryId">
+                <option value="">全部分类</option>
+                <option th:each="c : ${categories}" th:value="${c.id}"
+                        th:text="${c.icon} + ' ' + ${c.name}"
+                        th:selected="${query.categoryId != null and query.categoryId == c.id}">分类</option>
+            </select>
+        </div>
+
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">
+                <svg class="icon"><use href="#i-search"/></svg>
+                查询
+            </button>
+            <a class="btn btn-ghost" th:href="@{/items}">
+                <svg class="icon"><use href="#i-refresh"/></svg>
+                重置
+            </a>
+        </div>
+    </form>
+
+    <div class="result-meta">
+        <span>
+            共找到 <strong th:text="${page.totalElements}">0</strong> 条信息，
+            第 <strong th:text="${page.totalPages == 0 ? 1 : page.number + 1}">1</strong> /
+            <strong th:text="${page.totalPages == 0 ? 1 : page.totalPages}">1</strong> 页
+        </span>
+        <span th:if="${query != null and !query.empty}" class="tag-soft">
+            <svg class="icon" style="width:14px;height:14px"><use href="#i-tag"/></svg>
+            已应用筛选条件
+        </span>
+    </div>
+
+    <!-- 列表 -->
+    <div class="item-grid" th:if="${!page.empty}">
+        <article class="item-card" th:each="it : ${page.content}">
+            <!-- 实物照片 -->
+            <a class="item-cover" th:if="${it.hasImage}" th:href="@{'/items/' + ${it.id}}">
+                <img th:src="${it.imageUrl}" th:alt="${it.title}" loading="lazy">
+                <span class="badge cover-badge" th:classappend="${it.type.cssClass}" th:text="${it.type.label}">类型</span>
+                <span class="badge cover-badge cover-badge-right" th:classappend="${it.status.cssClass}"
+                      th:text="${it.status.label}">状态</span>
+            </a>
+
+            <div class="item-card-top" th:if="${!it.hasImage}">
+                <span class="item-emoji" th:text="${it.category.icon}">📦</span>
+                <span>
+                    <span class="badge" th:classappend="${it.type.cssClass}" th:text="${it.type.label}">类型</span>
+                    <span class="badge" th:classappend="${it.status.cssClass}" th:text="${it.status.label}">状态</span>
+                </span>
+            </div>
+
+            <h3 class="item-title">
+                <a th:href="@{'/items/' + ${it.id}}" th:text="${it.title}">物品名称</a>
+            </h3>
+
+            <p class="item-desc" th:text="${it.description != null ? it.description : '暂无详细描述'}">描述</p>
+
+            <div class="meta-row">
+                <svg class="icon"><use href="#i-pin"/></svg>
+                <span th:text="${it.location}">地点</span>
+            </div>
+            <div class="meta-row">
+                <svg class="icon"><use href="#i-clock"/></svg>
+                <span th:text="${it.eventDateText}">时间</span>
+            </div>
+
+            <div class="item-card-foot">
+                <span class="who">
+                    <span class="avatar" th:text="${it.contactInitial}">林</span>
+                    <span th:text="${it.contactName}">联系人</span>
+                </span>
+                <a class="btn btn-soft btn-sm" th:href="@{'/items/' + ${it.id}}">
+                    详情
+                    <svg class="icon" style="width:13px;height:13px"><use href="#i-arrow-right"/></svg>
+                </a>
+            </div>
+        </article>
+    </div>
+
+    <div class="empty" th:if="${page.empty}">
+        <span class="empty-emoji">🔍</span>
+        <strong>没有找到符合条件的信息</strong>
+        可以尝试更换关键词、清空筛选条件，或直接发布一条新的失物招领信息。
+        <br>
+        <a class="btn btn-primary" th:href="@{/items/new}">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            发布信息
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: pager(${page}, '/items')}"></div>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

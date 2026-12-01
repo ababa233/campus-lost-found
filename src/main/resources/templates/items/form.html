@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head(${mode == 'create' ? '发布信息' : '编辑信息'})}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: sprite}"></div>
+<aside class="sidebar" th:replace="~{fragments/layout :: sidebar(${active})}"></aside>
+
+<main class="main">
+    <div class="topbar">
+        <div class="topbar-title">
+            <h1 th:text="${mode == 'create' ? '发布失物招领信息' : '编辑失物招领信息'}">发布信息</h1>
+            <p>请尽量填写准确的物品特征、地点与时间，方便失主与拾得者核对</p>
+        </div>
+        <div class="topbar-actions">
+            <a class="btn btn-ghost" th:href="@{/items}">
+                <svg class="icon"><use href="#i-back"/></svg>
+                返回列表
+            </a>
+        </div>
+    </div>
+
+    <div class="alert alert-error" th:if="${errorMessage}">
+        <svg class="icon"><use href="#i-alert"/></svg>
+        <span th:text="${errorMessage}">提交失败</span>
+    </div>
+
+    <form class="form-layout" th:action="${actionUrl}"
+          th:object="${form}" method="post" novalidate>
+
+        <div class="card">
+            <div class="form-section">
+                <div class="section-title">
+                    <svg class="icon"><use href="#i-box"/></svg>
+                    基本信息
+                    <small>决定信息类型的归属与展示方式</small>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field span-2">
+                        <label>信息类型<span class="req">*</span></label>
+                        <div class="radio-row">
+                            <label class="radio-card" th:each="t : ${types}">
+                                <input type="radio" th:field="*{type}" th:value="${t}">
+                                <span class="box">
+                                    <svg class="icon"><use href="#i-tag"/></svg>
+                                    <span>
+                                        <strong th:text="${t.label}">类型</strong>
+                                        <small th:text="${t.hint}">说明</small>
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+                        <span class="field-error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}">错误</span>
+                    </div>
+
+                    <div class="field span-2">
+                        <label for="title">物品名称<span class="req">*</span></label>
+                        <input type="text" id="title" th:field="*{title}"
+                               th:classappend="${#fields.hasErrors('title')} ? 'has-error'"
+                               placeholder="例如：黑色折叠雨伞 / 校园一卡通 / 无线耳机充电盒" maxlength="60">
+                        <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">错误</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="categoryId">物品分类<span class="req">*</span></label>
+                        <select id="categoryId" th:field="*{categoryId}"
+                                th:classappend="${#fields.hasErrors('categoryId')} ? 'has-error'">
+                            <option value="">请选择分类</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}"
+                                    th:text="${c.icon} + ' ' + ${c.name}">分类</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">错误</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="location">丢失 / 拾得地点<span class="req">*</span></label>
+                        <input type="text" id="location" th:field="*{location}"
+                               th:classappend="${#fields.hasErrors('location')} ? 'has-error'"
+                               placeholder="例如：图书馆三楼自习区 / 第二教学楼 203" maxlength="80">
+                        <span class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">错误</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">
+                    <svg class="icon"><use href="#i-calendar"/></svg>
+                    时间与描述
+                    <small>物品特征越具体，越容易核对</small>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="eventDate">丢失 / 拾得时间<span class="req">*</span></label>
+                        <input type="datetime-local" id="eventDate" th:field="*{eventDate}"
+                               th:classappend="${#fields.hasErrors('eventDate')} ? 'has-error'">
+                        <span class="field-hint">请选择物品丢失或拾得的准确时间</span>
+                        <span class="field-error" th:if="${#fields.hasErrors('eventDate')}" th:errors="*{eventDate}">错误</span>
+                    </div>
+
+                    <div class="field span-2">
+                        <label for="description">详细描述</label>
+                        <textarea id="description" th:field="*{description}"
+                                  th:classappend="${#fields.hasErrors('description')} ? 'has-error'"
+                                  placeholder="请描述物品的颜色、品牌、外观特征、是否有贴纸或刻字等，便于核对身份"
+                                  maxlength="500" rows="4"></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">错误</span>
+                    </div>
+
+                    <div class="field span-2">
+                        <label for="imageUrl">物品照片</label>
+                        <input type="text" id="imageUrl" th:field="*{imageUrl}"
+                               th:classappend="${#fields.hasErrors('imageUrl')} ? 'has-error'"
+                               placeholder="例如：/img/items/umbrella.jpg，留空则显示分类图标"
+                               maxlength="200">
+                        <span class="field-hint">可以直接点击下方内置图库中的照片快速选用</span>
+                        <div class="photo-picker">
+                            <button type="button" class="photo-thumb" th:each="p : ${imageLibrary}"
+                                    th:data-pick-img="${p}" th:title="${p}">
+                                <img th:src="${p}" alt="图库照片" loading="lazy">
+                            </button>
+                        </div>
+                        <span class="field-error" th:if="${#fields.hasErrors('imageUrl')}"
+                              th:errors="*{imageUrl}">错误</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">
+                    <svg class="icon"><use href="#i-user"/></svg>
+                    联系方式
+                    <small>仅在详情页展示，用于线下核对</small>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="contactName">联系人<span class="req">*</span></label>
+                        <input type="text" id="contactName" th:field="*{contactName}"
+                               th:classappend="${#fields.hasErrors('contactName')} ? 'has-error'"
+                               placeholder="例如：林晓 / 图书馆前台" maxlength="30">
+                        <span class="field-error" th:if="${#fields.hasErrors('contactName')}"
+                              th:errors="*{contactName}">错误</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="contactPhone">联系电话<span class="req">*</span></label>
+                        <input type="tel" id="contactPhone" th:field="*{contactPhone}"
+                               th:classappend="${#fields.hasErrors('contactPhone')} ? 'has-error'"
+                               placeholder="11 位手机号" maxlength="11">
+                        <span class="field-error" th:if="${#fields.hasErrors('contactPhone')}"
+                              th:errors="*{contactPhone}">错误</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">
+                    <svg class="icon"><use href="#i-shield"/></svg>
+                    认领验证（选填）
+                    <small>设置一个问题，只有真正的主人才能答对</small>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="verifyQuestion">验证问题</label>
+                        <input type="text" id="verifyQuestion" th:field="*{verifyQuestion}"
+                               th:classappend="${#fields.hasErrors('verifyQuestion')} ? 'has-error'"
+                               placeholder="例如：伞柄是什么颜色？" maxlength="60">
+                        <span class="field-hint">留空则不校验答案，认领时直接进入「认领中」</span>
+                        <span class="field-error" th:if="${#fields.hasErrors('verifyQuestion')}"
+                              th:errors="*{verifyQuestion}">错误</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="verifyAnswer">验证答案</label>
+                        <input type="text" id="verifyAnswer" th:field="*{verifyAnswer}"
+                               th:classappend="${#fields.hasErrors('verifyAnswer')} ? 'has-error'"
+                               placeholder="例如：黑色" maxlength="60">
+                        <span class="field-hint">比对时忽略大小写、空格与标点</span>
+                        <span class="field-error" th:if="${#fields.hasErrors('verifyAnswer')}"
+                              th:errors="*{verifyAnswer}">错误</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="@{/items}">取消</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg class="icon"><use href="#i-check"/></svg>
+                    <span th:text="${mode == 'create' ? '发布信息' : '保存修改'}">保存</span>
+                </button>
+            </div>
+        </div>
+
+        <aside class="card aside-card">
+            <h3>
+                <svg class="icon" style="color:#f59e0b"><use href="#i-alert"/></svg>
+                填写提示
+            </h3>
+            <div class="tips">
+                <div class="tip">
+                    <span class="tip-index">1</span>
+                    <span><b>选对类型：</b>自己丢失物品请选择「寻物启事」，捡到他人财物请选择「失物招领」。</span>
+                </div>
+                <div class="tip">
+                    <span class="tip-index">2</span>
+                    <span><b>描述特征：</b>颜色、品牌、磨损痕迹、贴纸等细节有助于核对，请勿直接公开全部隐私信息。</span>
+                </div>
+                <div class="tip">
+                    <span class="tip-index">3</span>
+                    <span><b>保护财物：</b>贵重物品建议交至宿管、图书馆或学生会服务台登记后再发布。</span>
+                </div>
+                <div class="tip">
+                    <span class="tip-index">4</span>
+                    <span><b>及时更新：</b>物品归还后请在详情页把状态改为「已归还」，避免他人重复联系。</span>
+                </div>
+            </div>
+        </aside>
+    </form>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

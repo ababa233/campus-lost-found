@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('分类管理')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: sprite}"></div>
+<aside class="sidebar" th:replace="~{fragments/layout :: sidebar(${active})}"></aside>
+
+<main class="main">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="topbar">
+        <div class="topbar-title">
+            <h1>分类管理</h1>
+            <p>维护物品分类，让失物招领信息更易检索</p>
+        </div>
+        <div class="topbar-actions">
+            <a class="btn btn-ghost" th:href="@{/items}">
+                <svg class="icon"><use href="#i-box"/></svg>
+                查看信息
+            </a>
+            <a class="btn btn-primary" th:href="@{/categories/new}">
+                <svg class="icon"><use href="#i-plus"/></svg>
+                新建分类
+            </a>
+        </div>
+    </div>
+
+    <div class="cat-grid" th:if="${!#lists.isEmpty(categories)}">
+        <article class="cat-card" th:each="c : ${categories}">
+            <div class="cat-top">
+                <span class="cat-icon" th:text="${c.icon}">📦</span>
+                <div>
+                    <div class="cat-name" th:text="${c.name}">分类名称</div>
+                    <div class="tag-soft" th:text="'排序 ' + ${c.sortOrder}">排序</div>
+                </div>
+            </div>
+
+            <p class="cat-desc" th:text="${c.description != null ? c.description : '暂无分类说明'}">说明</p>
+
+            <div class="cat-foot">
+                <span class="cat-count">
+                    关联信息 <strong th:text="${usage.get(c.id) != null ? usage.get(c.id) : 0}">0</strong> 条
+                </span>
+                <div class="cat-actions">
+                    <a class="btn btn-ghost btn-sm" th:href="@{'/categories/' + ${c.id} + '/edit'}">
+                        <svg class="icon" style="width:14px;height:14px"><use href="#i-edit"/></svg>
+                        编辑
+                    </a>
+                    <form th:action="@{'/categories/' + ${c.id} + '/delete'}" method="post"
+                          onsubmit="return confirm('确定删除该分类吗？');" style="margin:0">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <svg class="icon" style="width:14px;height:14px"><use href="#i-trash"/></svg>
+                            删除
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(categories)}">
+        <span class="empty-emoji">🏷️</span>
+        <strong>还没有任何分类</strong>
+        先创建一个分类（例如「图书资料」「数码产品」），再发布失物招领信息。
+        <br>
+        <a class="btn btn-primary" th:href="@{/categories/new}">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            新建分类
+        </a>
+    </div>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('信息详情')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: sprite}"></div>
+<aside class="sidebar" th:replace="~{fragments/layout :: sidebar(${active})}"></aside>
+
+<main class="main">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="topbar">
+        <div class="topbar-title">
+            <h1>信息详情</h1>
+            <p>核对物品信息后，通过验证问题认领，或直接联系发布者</p>
+        </div>
+        <div class="topbar-actions">
+            <a class="btn btn-ghost" th:href="@{/items}">
+                <svg class="icon"><use href="#i-back"/></svg>
+                返回列表
+            </a>
+            <a class="btn btn-soft" th:href="@{'/items/' + ${item.id} + '/edit'}">
+                <svg class="icon"><use href="#i-edit"/></svg>
+                编辑
+            </a>
+        </div>
+    </div>
+
+    <div class="detail-grid">
+        <!-- ==================== 左栏：物品信息 + 智能配对 + 轨迹 ==================== -->
+        <div class="stack">
+            <article class="card">
+                <div class="detail-head">
+                    <div class="badges">
+                        <span class="badge" th:classappend="${item.type.cssClass}" th:text="${item.type.label}">类型</span>
+                        <span class="badge" th:classappend="${item.status.cssClass}" th:text="${item.status.label}">状态</span>
+                        <span class="tag-soft">
+                            <span th:text="${item.category.icon}">📦</span>
+                            <span th:text="${item.category.name}">分类</span>
+                        </span>
+                    </div>
+
+                    <h1 th:text="${item.title}">物品名称</h1>
+
+                    <div class="sub">
+                        <span>
+                            <svg class="icon" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-clock"/></svg>
+                            发布于 <span th:text="${item.createdAtText}">时间</span>
+                        </span>
+                        <span>
+                            <svg class="icon" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-eye"/></svg>
+                            浏览 <span th:text="${item.viewCount}">0</span> 次
+                        </span>
+                        <span>编号 #<span th:text="${item.id}">1</span></span>
+                    </div>
+                </div>
+
+                <div class="detail-body">
+                    <h3 style="font-size:13.5px;color:var(--muted);margin-bottom:10px">物品描述</h3>
+
+                    <a class="detail-photo" th:if="${item.hasImage}" th:href="${item.imageUrl}" target="_blank"
+                       title="点击查看原图">
+                        <img th:src="${item.imageUrl}" th:alt="${item.title}">
+                    </a>
+
+                    <div class="desc-block"
+                         th:text="${item.description != null ? item.description : '发布者未填写详细描述，建议通过电话进一步确认物品特征。'}">描述</div>
+
+                    <div class="info-grid">
+                        <div class="info-cell">
+                            <svg class="icon"><use href="#i-pin"/></svg>
+                            <div>
+                                <div class="k">丢失 / 拾得地点</div>
+                                <div class="v" th:text="${item.location}">地点</div>
+                            </div>
+                        </div>
+                        <div class="info-cell">
+                            <svg class="icon"><use href="#i-calendar"/></svg>
+                            <div>
+                                <div class="k">丢失 / 拾得时间</div>
+                                <div class="v" th:text="${item.eventDateText}">时间</div>
+                            </div>
+                        </div>
+                        <div class="info-cell">
+                            <svg class="icon"><use href="#i-tag"/></svg>
+                            <div>
+                                <div class="k">物品分类</div>
+                                <div class="v" th:text="${item.category.name}">分类</div>
+                            </div>
+                        </div>
+                        <div class="info-cell">
+                            <svg class="icon"><use href="#i-user"/></svg>
+                            <div>
+                                <div class="k">联系人</div>
+                                <div class="v" th:text="${item.contactName}">联系人</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 智能配对建议 -->
+            <section class="card" th:if="${not #lists.isEmpty(matches)}">
+                <div class="card-head">
+                    <h2>
+                        <svg class="icon"><use href="#i-zap"/></svg>
+                        智能配对建议
+                    </h2>
+                    <span class="hint">按分类 / 特征 / 地点 / 时间自动比对</span>
+                </div>
+                <div class="card-body" style="padding-top:12px">
+                    <a class="match-item" th:each="m : ${matches}" th:href="@{'/items/' + ${m.id}}">
+                        <span class="match-emoji" th:text="${m.emoji}">📦</span>
+                        <div class="match-body">
+                            <div class="match-title" th:text="${m.title}">候选物品</div>
+                            <div class="match-meta">
+                                <span th:text="${m.location}">地点</span>
+                                <span th:text="${m.eventDateText}">时间</span>
+                                <span class="badge" th:classappend="${m.statusCss}" th:text="${m.statusLabel}">状态</span>
+                            </div>
+                            <div class="match-reasons">
+                                <span class="chip" th:each="r : ${m.reasons}" th:text="${r}">匹配理由</span>
+                            </div>
+                        </div>
+                        <div class="match-score" th:classappend="'score-' + ${m.level}">
+                            <strong th:text="${m.score}">88</strong><small>%</small>
+                            <em th:text="${m.levelText}">高度疑似</em>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- 处理轨迹 -->
+            <section class="card">
+                <div class="card-head">
+                    <h2>
+                        <svg class="icon"><use href="#i-history"/></svg>
+                        处理轨迹
+                    </h2>
+                    <span class="hint" th:text="${#lists.size(timeline)} + ' 条记录'">0 条记录</span>
+                </div>
+                <div class="card-body" style="padding-top:14px">
+                    <ul class="timeline-list">
+                        <li class="tl-item" th:each="e : ${timeline}">
+                            <span class="tl-dot" th:classappend="${e.type.cssClass}"></span>
+                            <div class="tl-body">
+                                <div class="tl-head">
+                                    <b th:text="${e.type.label}">事件</b>
+                                    <time th:text="${e.createdAtText}">时间</time>
+                                </div>
+                                <p th:text="${e.note}">说明</p>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="empty" th:if="${#lists.isEmpty(timeline)}" style="padding:26px 16px">
+                        <span class="empty-emoji">🕓</span>
+                        <strong>暂无轨迹记录</strong>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== 右栏：联系 / 认领 / 操作 ==================== -->
+        <aside class="stack">
+            <div class="card contact-card">
+                <div class="contact-avatar" th:text="${item.contactInitial}">林</div>
+                <h3 th:text="${item.contactName}">联系人</h3>
+                <div class="role" th:text="${item.ownerRole}">角色</div>
+
+                <a class="contact-phone" th:if="${item.contactVisible}"
+                   th:href="'tel:' + ${item.contactPhone}">
+                    <svg class="icon" style="width:16px;height:16px"><use href="#i-phone"/></svg>
+                    <span th:text="${item.contactPhone}">电话</span>
+                </a>
+
+                <div class="contact-locked" th:unless="${item.contactVisible}">
+                    <span class="locked-num">
+                        <svg class="icon" style="width:15px;height:15px"><use href="#i-shield"/></svg>
+                        <span th:text="${item.maskedPhone}">138****1201</span>
+                    </span>
+                    <small th:text="${item.verifyRequired ? '答对验证问题后显示完整号码' : '认领后显示完整号码'}">提示</small>
+                </div>
+
+                <div class="timeline">
+                    <div class="timeline-row">
+                        <span>创建时间</span>
+                        <strong th:text="${item.createdAtText}">时间</strong>
+                    </div>
+                    <div class="timeline-row">
+                        <span>最近更新</span>
+                        <strong th:text="${item.updatedAtText}">时间</strong>
+                    </div>
+                    <div class="timeline-row">
+                        <span>当前状态</span>
+                        <strong th:text="${item.status.label}">状态</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 认领验证 -->
+            <div class="card claim-card" th:if="${item.claimable}">
+                <div class="claim-head">
+                    <svg class="icon"><use href="#i-shield"/></svg>
+                    <span th:text="${item.type.name() == 'FOUND' ? '这是我的物品' : '我捡到了它'}">认领</span>
+                </div>
+
+                <form th:action="@{'/items/' + ${item.id} + '/claim'}" method="post" class="claim-form">
+                    <div class="verify-block" th:if="${item.verifyRequired}">
+                        <div class="verify-label">验证问题</div>
+                        <p class="verify-q" th:text="${item.verifyQuestion}">伞柄是什么颜色？</p>
+                        <input type="text" name="answer" maxlength="60" required
+                               placeholder="请输入答案，例如：黑色" autocomplete="off">
+                        <span class="field-hint">答案会在服务端做大小写与标点归一化后比对</span>
+                    </div>
+                    <p class="claim-tip" th:unless="${item.verifyRequired}">
+                        该信息未设置验证问题，提交后将直接进入认领中，请如实核对物品特征。
+                    </p>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <svg class="icon"><use href="#i-check"/></svg>
+                        <span th:text="${item.type.name() == 'FOUND' ? '提交认领申请' : '我捡到了，联系失主'}">提交</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="card aside-card">
+                <h3>
+                    <svg class="icon" style="color:#2563eb"><use href="#i-refresh"/></svg>
+                    状态流转
+                </h3>
+                <p style="font-size:12.5px;color:var(--muted);margin-bottom:4px">
+                    物品归还后请及时更新状态，方便其他同学了解处理进度。
+                </p>
+
+                <div class="status-actions">
+                    <form th:each="s : ${statuses}" th:if="${item.status.canMoveTo(s)}"
+                          th:action="@{'/items/' + ${item.id} + '/status'}" method="post" style="margin:0">
+                        <input type="hidden" name="status" th:value="${s}">
+                        <button type="submit" class="btn btn-block"
+                                th:classappend="${s.name() == 'RETURNED'} ? 'btn-primary' : 'btn-ghost'">
+                            <svg class="icon"><use href="#i-check"/></svg>
+                            标记为「<span th:text="${s.label}">状态</span>」
+                        </button>
+                    </form>
+                </div>
+
+                <hr style="border:0;border-top:1px dashed var(--line);margin:16px 0">
+
+                <form th:action="@{'/items/' + ${item.id} + '/delete'}" method="post"
+                      onsubmit="return confirm('确定要删除这条失物招领信息吗？删除后不可恢复。');" style="margin:0">
+                    <button type="submit" class="btn btn-danger btn-block">
+                        <svg class="icon"><use href="#i-trash"/></svg>
+                        删除这条信息
+                    </button>
+                </form>
+            </div>
+
+            <!-- 二维码：线下张贴、扫码直达 -->
+            <div class="card qr-card">
+                <div class="qr-head">
+                    <svg class="icon"><use href="/img/lucide-sprite.svg#qr-code"/></svg>
+                    <span>扫码查看</span>
+                </div>
+                <a class="qr-frame" th:href="@{'/items/' + ${item.id} + '/qrcode'}" target="_blank"
+                   title="点击查看原图">
+                    <img th:src="@{'/items/' + ${item.id} + '/qrcode'}" width="180" height="180"
+                         alt="该失物招领信息的二维码">
+                </a>
+                <p class="qr-tip">打印后贴在物品处或公告栏，用手机扫码即可打开本页</p>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

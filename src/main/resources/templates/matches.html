@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('智能配对')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: sprite}"></div>
+<aside class="sidebar" th:replace="~{fragments/layout :: sidebar(${active})}"></aside>
+
+<main class="main">
+    <th:block th:replace="~{fragments/layout :: flash}"></th:block>
+
+    <div class="topbar">
+        <div class="topbar-title">
+            <h1>智能配对</h1>
+            <p>系统自动把「寻物启事」与「失物招领」做特征比对，帮你找到最可能是同一件物品的记录</p>
+        </div>
+        <div class="topbar-actions">
+            <a class="btn btn-ghost" th:href="@{/items}">
+                <svg class="icon"><use href="#i-box"/></svg>
+                浏览全部信息
+            </a>
+            <a class="btn btn-primary" th:href="@{/items/new}">
+                <svg class="icon"><use href="#i-plus"/></svg>
+                发布信息
+            </a>
+        </div>
+    </div>
+
+    <!-- 算法说明 -->
+    <section class="card" style="margin-bottom:18px">
+        <div class="card-head">
+            <h2>
+                <svg class="icon"><use href="#i-zap"/></svg>
+                配对是怎么算出来的
+            </h2>
+            <span class="hint">
+                共 <strong th:text="${#lists.size(pairs)}">0</strong> 条寻物启事，
+                <strong th:text="${matchedCount}">0</strong> 条找到了候选
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="flow">
+                <div class="flow-item">
+                    <b>分类一致 · 28 分</b>
+                    <span>同属一个物品分类，是同一件物品的最强信号。</span>
+                </div>
+                <div class="flow-item">
+                    <b>文本特征 · 40 分</b>
+                    <span>标题与描述按中文 2-gram 切分，用 Jaccard 相似度衡量重合度。</span>
+                </div>
+                <div class="flow-item">
+                    <b>地点相关 · 22 分</b>
+                    <span>地点完全相同、互相包含或主干词一致时依次递减给分。</span>
+                </div>
+                <div class="flow-item">
+                    <b>时间接近 · 10 分</b>
+                    <span>丢失与拾得时间越接近，越可能是同一次事件。</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 配对结果 -->
+    <div class="stack" th:if="${not #lists.isEmpty(pairs)}">
+        <section class="card pair-card" th:each="p : ${pairs}">
+            <div class="pair-head">
+                <div>
+                    <div class="pair-title">
+                        <a th:href="@{'/items/' + ${p.item.id}}" th:text="${p.item.title}">寻物启事</a>
+                    </div>
+                    <div class="pair-sub">
+                        <span>
+                            <svg class="icon" style="width:13px;height:13px;vertical-align:-2px"><use href="#i-pin"/></svg>
+                            <span th:text="${p.item.location}">地点</span>
+                        </span>
+                        <span th:text="${p.item.eventDateText}">时间</span>
+                        <span class="tag-soft" th:text="${p.item.category.icon} + ' ' + ${p.item.category.name}">分类</span>
+                        <span class="badge" th:classappend="${p.item.status.cssClass}" th:text="${p.item.status.label}">状态</span>
+                    </div>
+                </div>
+                <span class="pair-badge" th:classappend="${p.matched ? 'ok' : 'none'}">
+                    <svg class="icon" style="width:13px;height:13px"><use href="#i-zap"/></svg>
+                    <span th:text="${p.matched ? '最佳匹配 ' + p.bestScore + '%' : '暂无候选'}">匹配</span>
+                </span>
+            </div>
+
+            <div th:if="${p.matched}">
+                <a class="match-item" th:each="m : ${p.matches}" th:href="@{'/items/' + ${m.id}}">
+                    <span class="match-emoji" th:text="${m.emoji}">📦</span>
+                    <div class="match-body">
+                        <div class="match-title" th:text="${m.title}">候选物品</div>
+                        <div class="match-meta">
+                            <span th:text="${m.location}">地点</span>
+                            <span th:text="${m.eventDateText}">时间</span>
+                            <span class="badge" th:classappend="${m.statusCss}" th:text="${m.statusLabel}">状态</span>
+                        </div>
+                        <div class="match-reasons">
+                            <span class="chip" th:each="r : ${m.reasons}" th:text="${r}">理由</span>
+                        </div>
+                    </div>
+                    <div class="match-score" th:classappend="'score-' + ${m.level}">
+                        <strong th:text="${m.score}">88</strong><small>%</small>
+                        <em th:text="${m.levelText}">高度疑似</em>
+                    </div>
+                </a>
+            </div>
+
+            <div class="empty" th:unless="${p.matched}" style="padding:26px 16px">
+                <span class="empty-emoji">🔍</span>
+                <strong>暂未找到相似记录</strong>
+                当有同学登记同类的失物招领时，这里会自动出现候选。
+            </div>
+        </section>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(pairs)}">
+        <span class="empty-emoji">⚡</span>
+        <strong>还没有可配对的寻物启事</strong>
+        先发布一条「寻物启事」，系统会自动与所有「失物招领」比对。
+        <br>
+        <a class="btn btn-primary" th:href="@{/items/new}">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            发布信息
+        </a>
+    </div>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
