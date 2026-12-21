@@ -51,7 +51,11 @@ echo        然后浏览器访问：http://localhost:8080
 echo [提示] 关闭本窗口或按 Ctrl+C 可停止服务。
 echo.
 
-java -Dfile.encoding=UTF-8 -jar target\campus-lost-found-0.0.1-SNAPSHOT.jar
+if not exist "tmp" mkdir "tmp"
+set "TEMP=%cd%\tmp"
+set "TMP=%cd%\tmp"
+
+java -Dfile.encoding=UTF-8 "-Djava.io.tmpdir=%cd%\tmp" -jar target\campus-lost-found-0.0.1-SNAPSHOT.jar
 
 echo.
 echo [退出] 应用已停止。

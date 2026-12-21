@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head(${mode == 'create' ? '新建分类' : '编辑分类'})}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: sprite}"></div>
+<aside class="sidebar admin-sidebar" th:replace="~{fragments/admin-layout :: sidebar(${active})}"></aside>
+
+<main class="main">
+    <div class="topbar">
+        <div class="topbar-title">
+            <h1 th:text="${mode == 'create' ? '新建分类' : '编辑分类'}">分类</h1>
+            <p>管理后台 · 分类用于归集同类物品，名称需唯一</p>
+        </div>
+        <div class="topbar-actions">
+            <a class="btn btn-ghost" th:href="@{/admin/categories}">
+                <svg class="icon"><use href="#i-back"/></svg>
+                返回分类列表
+            </a>
+        </div>
+    </div>
+
+    <div class="alert alert-error" th:if="${errorMessage}">
+        <svg class="icon"><use href="#i-alert"/></svg>
+        <span th:text="${errorMessage}">提交失败</span>
+    </div>
+
+    <form class="form-layout" th:action="${actionUrl}" th:object="${category}" method="post" novalidate>
+        <div class="card">
+            <div class="form-section">
+                <div class="section-title">
+                    <svg class="icon"><use href="#i-tag"/></svg>
+                    分类信息
+                    <small>图标请填写 1 个表情符号</small>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="name">分类名称<span class="req">*</span></label>
+                        <input type="text" id="name" th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'has-error'"
+                               placeholder="例如：数码产品" maxlength="20">
+                        <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">错误</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="icon">分类图标</label>
+                        <input type="text" id="icon" th:field="*{icon}"
+                               th:classappend="${#fields.hasErrors('icon')} ? 'has-error'"
+                               placeholder="📦" maxlength="8">
+                        <span class="field-hint">建议使用单个 Emoji，例如 💻 🔑 🎒 📚</span>
+                        <span class="field-error" th:if="${#fields.hasErrors('icon')}" th:errors="*{icon}">错误</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="sortOrder">显示排序</label>
+                        <input type="number" id="sortOrder" th:field="*{sortOrder}"
+                               th:classappend="${#fields.hasErrors('sortOrder')} ? 'has-error'"
+                               min="0" max="999">
+                        <span class="field-hint">数字越小越靠前</span>
+                        <span class="field-error" th:if="${#fields.hasErrors('sortOrder')}" th:errors="*{sortOrder}">错误</span>
+                    </div>
+
+                    <div class="field span-2">
+                        <label for="description">分类说明</label>
+                        <textarea id="description" th:field="*{description}"
+                                  th:classappend="${#fields.hasErrors('description')} ? 'has-error'"
+                                  placeholder="简单描述该分类包含哪些物品" maxlength="100" rows="3"></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('description')}"
+                              th:errors="*{description}">错误</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="@{/admin/categories}">取消</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg class="icon"><use href="#i-check"/></svg>
+                    <span th:text="${mode == 'create' ? '创建分类' : '保存修改'}">保存</span>
+                </button>
+            </div>
+        </div>
+
+        <aside class="card aside-card">
+            <h3>
+                <svg class="icon" style="color:#f59e0b"><use href="#i-alert"/></svg>
+                说明
+            </h3>
+            <div class="tips">
+                <div class="tip">
+                    <span class="tip-index">1</span>
+                    <span><b>名称唯一：</b>同名分类无法重复创建，保存时会自动校验。</span>
+                </div>
+                <div class="tip">
+                    <span class="tip-index">2</span>
+                    <span><b>删除限制：</b>分类下若仍有失物招领信息，则不允许删除，需先处理关联信息。</span>
+                </div>
+                <div class="tip">
+                    <span class="tip-index">3</span>
+                    <span><b>排序规则：</b>数字小的分类会排在列表与下拉框前面。</span>
+                </div>
+            </div>
+        </aside>
+    </form>
+</main>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

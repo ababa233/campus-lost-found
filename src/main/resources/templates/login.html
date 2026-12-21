@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('用户登录')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: sprite}"></div>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <span class="auth-logo">
+                <svg class="icon" style="width:24px;height:24px"><use href="#i-search"/></svg>
+            </span>
+            <div>
+                <strong>校园失物招领</strong>
+                <span>用户端 · Campus Lost &amp; Found</span>
+            </div>
+        </div>
+
+        <h1>欢迎回来</h1>
+        <p class="auth-sub">登录后即可浏览、发布与认领校园失物招领信息</p>
+
+        <div class="alert alert-success" th:if="${param.registered != null}">
+            <svg class="icon"><use href="#i-check"/></svg>
+            <span>注册成功，请使用新账号登录</span>
+        </div>
+        <div class="alert alert-success" th:if="${param.reset != null}">
+            <svg class="icon"><use href="#i-check"/></svg>
+            <span>密码已重置，请使用新密码登录</span>
+        </div>
+        <div class="alert alert-success" th:if="${param.logout != null}">
+            <svg class="icon"><use href="#i-check"/></svg>
+            <span>已安全退出</span>
+        </div>
+        <div class="alert alert-error" th:if="${param.error != null}">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <span>账号或密码错误，或账号已被停用</span>
+        </div>
+
+        <form class="auth-form" th:action="@{/login}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="field">
+                <label for="username">账号</label>
+                <input type="text" id="username" name="username" placeholder="请输入用户名"
+                       required autofocus autocomplete="username" maxlength="30">
+            </div>
+
+            <div class="field">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" placeholder="请输入密码"
+                       required autocomplete="current-password" maxlength="50">
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit">
+                <svg class="icon"><use href="#i-user"/></svg>
+                登录
+            </button>
+        </form>
+
+        <div class="auth-links">
+            <a th:href="@{/register}">还没有账号？立即注册</a>
+            <a th:href="@{/forgot-password}">忘记密码？</a>
+        </div>
+
+        <div class="auth-switch">
+            <a th:href="@{/admin/login}">管理员入口 →</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('找回密码')}"></head>
+
+<body>
+<div th:replace="~{fragments/layout :: sprite}"></div>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <span class="auth-logo">
+                <svg class="icon" style="width:24px;height:24px"><use href="#i-search"/></svg>
+            </span>
+            <div>
+                <strong>校园失物招领</strong>
+                <span>用户端 · 找回密码</span>
+            </div>
+        </div>
+
+        <h1>找回密码</h1>
+        <p class="auth-sub">填写注册时的账号、安全问题答案，并设置新密码</p>
+
+        <div class="alert alert-error" th:if="${error != null}">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <span th:text="${error}">找回密码失败</span>
+        </div>
+
+        <form class="auth-form" th:action="@{/forgot-password}" method="post" th:object="${form}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <div class="field">
+                <label for="identifier">账号或邮箱<span class="req">*</span></label>
+                <input type="text" id="identifier" th:field="*{identifier}"
+                       placeholder="请输入注册时的用户名或邮箱" required autofocus maxlength="100">
+            </div>
+
+            <div class="field">
+                <label for="securityAnswer">安全问题答案<span class="req">*</span></label>
+                <input type="text" id="securityAnswer" th:field="*{securityAnswer}"
+                       placeholder="请输入注册时设置的安全问题答案" required maxlength="60">
+                <span class="field-hint">答案不区分大小写，忽略空格</span>
+            </div>
+
+            <div class="auth-grid">
+                <div class="field">
+                    <label for="newPassword">新密码<span class="req">*</span></label>
+                    <input type="password" id="newPassword" th:field="*{newPassword}"
+                           placeholder="6-50 位" required maxlength="50" autocomplete="new-password">
+                </div>
+
+                <div class="field">
+                    <label for="confirmPassword">确认新密码<span class="req">*</span></label>
+                    <input type="password" id="confirmPassword" th:field="*{confirmPassword}"
+                           placeholder="再次输入新密码" required maxlength="50" autocomplete="new-password">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit">
+                <svg class="icon"><use href="#i-check"/></svg>
+                重置密码
+            </button>
+        </form>
+
+        <div class="auth-links">
+            <a th:href="@{/login}">想起密码了？返回登录</a>
+            <a th:href="@{/register}">注册新账号</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

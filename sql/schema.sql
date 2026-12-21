@@ -14,6 +14,7 @@ USE `campus_lost_found`;
 DROP TABLE IF EXISTS `item_event`;
 DROP TABLE IF EXISTS `item`;
 DROP TABLE IF EXISTS `category`;
+DROP TABLE IF EXISTS `app_user`;
 
 CREATE TABLE `category`
 (
@@ -71,6 +72,26 @@ CREATE TABLE `item_event`
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci COMMENT '物品流转事件';
+
+-- ------------------------- 账号（v1.5 新增） -------------------------
+CREATE TABLE `app_user`
+(
+    `id`                BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `username`          VARCHAR(30)  NOT NULL COMMENT '登录用户名',
+    `password`          VARCHAR(100) NOT NULL COMMENT 'BCrypt 密码哈希',
+    `display_name`      VARCHAR(30)  DEFAULT NULL COMMENT '显示名称',
+    `email`             VARCHAR(100) DEFAULT NULL COMMENT '邮箱',
+    `role`              ENUM('ADMIN', 'USER') NOT NULL DEFAULT 'USER' COMMENT '角色',
+    `enabled`           TINYINT(1)   NOT NULL DEFAULT 1 COMMENT '是否启用',
+    `security_question` VARCHAR(255) DEFAULT NULL COMMENT '找回密码安全问题',
+    `security_answer`   VARCHAR(100) DEFAULT NULL COMMENT 'BCrypt 安全问题答案哈希',
+    `created_at`        DATETIME(6)  NOT NULL COMMENT '注册时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_app_user_username` (`username`),
+    UNIQUE KEY `uk_app_user_email` (`email`)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci COMMENT '平台账号';
 
 -- ------------------------- 演示数据 -------------------------
 INSERT INTO `category` (`name`, `icon`, `description`, `sort_order`, `created_at`)

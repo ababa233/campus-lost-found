@@ -1,14 +1,18 @@
 package com.campus.lostfound.config;
 
 import com.campus.lostfound.entity.Category;
+import com.campus.lostfound.entity.AppUser;
 import com.campus.lostfound.entity.Item;
 import com.campus.lostfound.entity.ItemEvent;
 import com.campus.lostfound.entity.ItemEventType;
 import com.campus.lostfound.entity.ItemStatus;
 import com.campus.lostfound.entity.ItemType;
+import com.campus.lostfound.entity.Role;
 import com.campus.lostfound.repository.CategoryRepository;
 import com.campus.lostfound.repository.ItemEventRepository;
 import com.campus.lostfound.repository.ItemRepository;
+import com.campus.lostfound.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -31,17 +35,48 @@ public class DataInitializer implements CommandLineRunner {
     private final CategoryRepository categoryRepository;
     private final ItemRepository itemRepository;
     private final ItemEventRepository eventRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public DataInitializer(CategoryRepository categoryRepository, ItemRepository itemRepository,
-                           ItemEventRepository eventRepository) {
+                           ItemEventRepository eventRepository, UserRepository userRepository,
+                           PasswordEncoder passwordEncoder) {
         this.categoryRepository = categoryRepository;
         this.itemRepository = itemRepository;
         this.eventRepository = eventRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     @Transactional
     public void run(String... args) {
+        if (userRepository.findByUsername("admin").isEmpty()) {
+            AppUser admin = new AppUser();
+            admin.setUsername("admin");
+            admin.setDisplayName("系统管理员");
+            admin.setEmail("admin@campus.local");
+            admin.setPassword(passwordEncoder.encode("Admin@123456"));
+            admin.setRole(Role.ADMIN);
+            admin.setEnabled(true);
+            userRepository.save(admin);
+            log.info("已初始化管理员账号 admin / Admin@123456");
+        }
+
+        if (userRepository.findByUsername("student").isEmpty()) {
+            AppUser student = new AppUser();
+            student.setUsername("student");
+            student.setDisplayName("示例用户");
+            student.setEmail("student@campus.local");
+            student.setPassword(passwordEncoder.encode("Student@123456"));
+            student.setRole(Role.USER);
+            student.setEnabled(true);
+            student.setSecurityQuestion("我的第一所学校是？");
+            student.setSecurityAnswer(passwordEncoder.encode("示例大学"));
+            userRepository.save(student);
+            log.info("已初始化演示用户账号 student / Student@123456");
+        }
+
         if (categoryRepository.count() == 0) {
             Map<String, Category> created = new LinkedHashMap<>();
             created.put("图书资料", category("图书资料", "📚", "教材、笔记本、复习资料", 1));

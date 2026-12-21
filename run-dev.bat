@@ -14,6 +14,10 @@ echo    ∑√Œ µÿ÷∑£∫http://localhost:8080
 echo ============================================================
 echo.
 
+if not exist "tmp" mkdir "tmp"
+set "TEMP=%cd%\tmp"
+set "TMP=%cd%\tmp"
+
 call mvn -B spring-boot:run
 
 echo.

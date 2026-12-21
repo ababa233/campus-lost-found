@@ -17,6 +17,7 @@
 | 数据库 | MySQL 8.0 |
 | 模板引擎 | Thymeleaf |
 | 校验 | Jakarta Bean Validation（spring-boot-starter-validation） |
+| 安全 | Spring Security 7（spring-boot-starter-security） |
 | 前端 | 原生 HTML / CSS / JavaScript（无外网 CDN 依赖） |
 
 ### 第三方组件（v1.2）
@@ -110,9 +111,29 @@ java -Dfile.encoding=UTF-8 -jar target/campus-lost-found-0.0.1-SNAPSHOT.jar
 
 > 看到日志 `Started CampusLostFoundApplication in x.x seconds` 即启动完成。
 > 首次启动会自动建表（`spring.jpa.hibernate.ddl-auto=update`），
-> 并在数据库为空时写入 6 个分类与 10 条演示信息。
+> 并在数据库为空时写入 6 个分类与 12 条演示信息。
+> 启动后会自动创建默认管理员账号：`admin` / `Admin@123456`，请使用 `/admin/login` 登录管理后台。
 
 ## 五、功能清单
+
+### 用户端与管理后台（v1.5）
+
+| 入口 | 路由 | 说明 |
+| --- | --- | --- |
+| 用户登录 | `GET /login` | 用户端登录页，必须具备普通用户账号与密码 |
+| 用户注册 | `GET /register` → `POST /register` | 用户名、显示名、邮箱、密码与找回密码安全问题 |
+| 找回密码 | `GET /forgot-password` → `POST /forgot-password` | 通过账号或邮箱 + 安全问题答案验证后设置新密码 |
+| 管理员登录 | `GET /admin/login` | 管理后台专用登录入口，仅管理员账号可进入 |
+| 管理控制台 | `GET /admin` | 用户数、信息统计、最新信息与最新注册用户 |
+| 信息管理 | `GET /admin/items` | 管理员查询、调整状态、删除失物信息 |
+| 用户管理 | `GET /admin/users` | 查看账号，启用/停用普通用户 |
+| 分类管理 | `GET /admin/categories` | 管理员新增、编辑、删除分类 |
+
+- 默认管理员账号：`admin` / `Admin@123456`（首次启动由 `DataInitializer` 创建，仅用于课程演示，部署前请修改）。
+- 演示用户账号：`student` / `Student@123456`（安全问题：我的第一所学校是？答案：示例大学）；也可通过注册页创建新账号。
+- 用户端除 `/login`、`/register`、`/forgot-password` 与静态资源外，所有页面均需要登录。
+- 管理后台 `/admin/**` 需要 `ADMIN` 角色；普通用户直接访问会返回 403。
+- 密码与安全问题答案均使用 BCrypt 加密存储；新增/删除/状态变更等表单带 CSRF 保护。
 
 ### 失物招领信息（核心业务）
 
@@ -172,6 +193,8 @@ java -Dfile.encoding=UTF-8 -jar target/campus-lost-found-0.0.1-SNAPSHOT.jar
 
 **REST 接口一览**
 
+> 除 `/api/ping` 外，REST 接口均需要登录后访问（随浏览器会话或登录后的 Cookie）。
+
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/api/ping` | 健康检查 |
@@ -222,6 +245,21 @@ java -Dfile.encoding=UTF-8 -jar target/campus-lost-found-0.0.1-SNAPSHOT.jar
 | type | ENUM | CREATED / UPDATED / CLAIM / STATUS |
 | note | VARCHAR(200) | 事件说明 |
 | created_at | DATETIME | 事件发生时间 |
+
+**app_user（账号，v1.5 新增）**
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| id | BIGINT PK | 主键，自增 |
+| username | VARCHAR(30) UNIQUE | 登录用户名 |
+| password | VARCHAR(100) | BCrypt 密码哈希 |
+| display_name | VARCHAR(30) | 显示名称 |
+| email | VARCHAR(100) UNIQUE | 邮箱，用于找回密码定位账号 |
+| role | ENUM('USER','ADMIN') | 角色 |
+| enabled | TINYINT(1) | 是否启用 |
+| security_question | VARCHAR(255) | 找回密码安全问题 |
+| security_answer | VARCHAR(100) | BCrypt 安全问题答案哈希 |
+| created_at | DATETIME | 注册时间 |
 
 ## 七、常见问题
 
