@@ -5,21 +5,23 @@ cd /d "%~dp0"
 
 set "JAVA_HOME=D:\deepseek工作区\tools\jdk21\jdk-21.0.13.0.2+1"
 set "MAVEN_BIN=D:\deepseek工作区\tools\maven\apache-maven-3.9.16\bin"
-set "PATH=%JAVA_HOME%\bin;%MAVEN_BIN%;%PATH%"
-set "MAVEN_OPTS=-Dfile.encoding=UTF-8"
-
-echo ============================================================
-echo    开发模式：mvn spring-boot:run
-echo    访问地址：http://localhost:8080
-echo ============================================================
-echo.
+set "NODE_HOME=D:\deepseek工作区\tools\node\node-v24.21.0-win-x64"
+set "MAVEN_REPO=D:\deepseek工作区\tools\m2repo"
+set "PATH=%JAVA_HOME%\bin;%MAVEN_BIN%;%NODE_HOME%;%PATH%"
 
 if not exist "tmp" mkdir "tmp"
 set "TEMP=%cd%\tmp"
 set "TMP=%cd%\tmp"
 
-call mvn -B spring-boot:run
-
+echo ============================================================
+echo   开发模式：后端 mvn spring-boot:run + 前端 vite dev
+echo   访问地址：http://localhost:5173
+echo ============================================================
 echo.
-echo [退出] 开发服务器已停止。
+
+start "CampusBackend-DEV" /D "%~dp0backend" cmd /k "mvn -B -Dmaven.repo.local=%MAVEN_REPO% spring-boot:run"
+timeout /t 5 /nobreak >nul
+start "CampusFrontend-DEV" /D "%~dp0frontend" cmd /k "npm run dev -- --host 127.0.0.1 --port 5173"
+
+echo [完成] 已打开后端与前端窗口，等待启动后访问 http://localhost:5173
 pause

@@ -10,3 +10,7 @@ backup/
 *.log
 logs/
 tmp/
+node_modules/
+frontend/dist/
+.vite/
+*.local
